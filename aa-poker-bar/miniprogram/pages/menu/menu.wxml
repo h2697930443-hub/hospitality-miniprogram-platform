@@ -1,0 +1,31 @@
+<view class="menu-page">
+  <view class="menu-top"><view><view class="menu-kicker">AA POKER BAR MENU</view><view class="menu-title">{{voucherMode ? '酒券兑换' : '店内点单'}}</view><view wx:if="{{!voucherMode && currentTable}}" class="table-badge">当前桌：{{currentTable.name}}</view></view><view class="menu-count">{{products.length}} 款</view></view>
+  <view class="search-shell"><text>⌕</text><input class="search-input" value="{{searchTerm}}" placeholder="输入商品名称" placeholder-class="search-placeholder" bindinput="searchProducts"/><text wx:if="{{searchTerm}}" class="search-clear" bindtap="clearSearch">×</text></view>
+  <view class="menu-body {{cartCount ? 'has-cart' : ''}}">
+    <scroll-view class="category-rail" scroll-y enhanced show-scrollbar="{{false}}">
+      <view role="button" aria-label="筛选{{item.name}}" class="category-item {{activeCategory === item.id ? 'active' : ''}}" wx:for="{{categories}}" wx:key="id" data-id="{{item.id}}" bindtap="selectCategory">{{item.name}}</view>
+      <view class="category-spacer"></view>
+    </scroll-view>
+    <scroll-view class="goods-scroll" scroll-y>
+      <view class="goods-heading">{{searchTerm ? '搜索结果' : activeCategoryName}}</view>
+      <view class="goods-list"><view class="goods-item" wx:for="{{filteredProducts}}" wx:key="id"><image wx:if="{{item.image}}" class="goods-image" src="{{item.image}}" mode="aspectFill"/><view wx:else class="goods-image placeholder">{{item.initial}}</view><view class="goods-main"><view class="goods-name">{{item.name}}</view><view class="goods-desc">{{item.productType === 'voucher' || item.name === '酒券' ? item.unit : (item.desc || item.unit)}}</view><view class="goods-bottom"><view class="goods-price-wrap"><text class="goods-price">{{voucherMode ? item.voucherCount + '张酒券' : '¥' + item.price}}</text><text class="goods-unit">/{{item.unit}}</text></view><view class="goods-stepper" wx:if="{{item.count}}"><view role="button" aria-label="减少{{item.name}}" class="step-control" data-id="{{item.id}}" data-delta="-1" bindtap="changeItem">－</view><text>{{item.count}}</text><view role="button" aria-label="增加{{item.name}}" class="step-control plus" data-id="{{item.id}}" data-delta="1" bindtap="changeItem">＋</view></view><view wx:else role="button" aria-label="添加{{item.name}}" class="goods-add" data-id="{{item.id}}" bindtap="addItem">＋</view></view></view></view></view>
+      <view class="goods-spacer"></view>
+    </scroll-view>
+  </view>
+  <view class="cart-mask" wx:if="{{cartOpen}}" bindtap="closeCart">
+    <view class="cart-panel" catchtap="stopTap">
+      <view class="cart-panel-head"><view><view class="cart-panel-title">{{voucherMode ? '酒券兑换清单' : '购物车'}}</view><view class="cart-panel-count">共 {{cartCount}} 件商品</view></view><view role="button" aria-label="关闭购物车" class="cart-close" bindtap="closeCart">×</view></view>
+      <scroll-view class="cart-list" scroll-y>
+        <view class="cart-line" wx:for="{{voucherMode ? voucherCart : cart}}" wx:key="id">
+          <image wx:if="{{item.image}}" class="cart-image" src="{{item.image}}" mode="aspectFill"/>
+          <view wx:else class="cart-image cart-placeholder">{{item.initial || '品'}}</view>
+          <view class="cart-main"><view class="cart-name">{{item.name}}</view><view class="cart-price">¥{{item.price}} / {{item.unit}}</view></view>
+          <view class="cart-stepper"><view class="cart-control" data-id="{{item.id}}" data-delta="-1" bindtap="changeItem">－</view><text>{{item.count}}</text><view class="cart-control plus" data-id="{{item.id}}" data-delta="1" bindtap="changeItem">＋</view></view>
+        </view>
+      </scroll-view>
+      <view class="cart-panel-total"><text>{{voucherMode ? '需扣酒券' : '合计'}}</text><text>{{voucherMode ? (voucherCostUnits / 2) + '张' : '¥' + cartTotal}}</text></view>
+    </view>
+  </view>
+  <view class="checkout-bar" wx:if="{{cartCount}}"><view class="checkout-preview" bindtap="toggleCart"><view class="cart-badge">{{cartCount}}</view><view class="checkout-total"><text>{{voucherMode ? '需扣' : '合计'}}</text><text class="checkout-amount">{{voucherMode ? (voucherCostUnits / 2) + '张' : '¥' + cartTotal}}</text></view><view class="cart-arrow">{{cartOpen ? '⌄' : '⌃'}}</view></view><button loading="{{voucherMode ? voucherSubmitting : submitting}}" bindtap="submitOrder">{{voucherMode ? '确认兑换' : '去支付'}}</button></view>
+</view>
+<floating-dock active="menu"/>
